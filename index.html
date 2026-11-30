@@ -71,7 +71,7 @@
             ALPHA DRIVE ONE 投票網站
           </h1>
           <p class="mt-2 text-sm text-slate-500">
-            投票時間預設以韓國時間 (KST) 為準，請留意各 APP 實際截止時刻
+            投票時間以韓國時間 (KST) 為準
           </p>
         </div>
 
@@ -333,40 +333,18 @@
   <script>
     // 預設資料（你未來可以把匯出的備份貼在這裡覆蓋，就能讓所有粉絲在 GitHub Pages 同步看到最新投票）
     const DEFAULT_VOTES = [
-      {
-        id: 'vote-dawards-2027',
-        category: 'group',
-        title: 'D AWARDS 2027 最佳團體人氣賞預選',
-        app: 'UPICK / 官方投票頁',
-        start: '2026-11-25T12:00',
-        end: '2026-12-15T18:00',
-        periodNote: '每日簽到與看廣告可領取免費投票券，每日 00:00 KST 重置',
-        method: '1. 開啟 UPICK APP 並完成帳號登入\n2. 點選「免費充電站」觀看每日廣告累積 Jam\n3. 進入「D AWARDS 2027」投票專區搜尋 ALPHA DRIVE ONE 投下全部票數',
-        url: ''
-      },
-      {
-        id: 'vote-kmva-2026',
-        category: 'group',
-        title: 'KMVA 年度最佳新人 / 團體部門投票',
-        app: 'IDOL CHAMP',
-        start: '2026-11-20T00:00',
-        end: '2026-12-10T23:59',
-        periodNote: '藍心與紅心皆可使用，月底藍心會歸零請優先投完',
-        method: '1. 登入 IDOL CHAMP 後點擊右上角愛心圖示收集免費藍心\n2. 進入 Vote 分頁找到 KMVA 2026 專屬橫幅\n3. 選擇 ALPHA DRIVE ONE 進行投票（每日上限依等級而定）',
-        url: ''
-      },
-      {
-        id: 'vote-mcountdown-pre',
-        category: 'comeback',
-        title: 'M COUNTDOWN 事前全球粉絲投票',
-        app: 'Mnet Plus',
-        start: '2026-11-28T00:00',
-        end: '2026-12-01T23:59',
-        periodNote: '每週六 00:00 ~ 週一 23:59 (KST) 開放，每帳號每日可投 1 次',
-        method: '1. 打開 Mnet Plus APP 並切換至 M COUNTDOWN 社群\n2. 點選「Pre-voting」進入本週打歌投票頁面\n3. 勾選 ALPHA DRIVE ONE 主打歌並完成驗證送出',
-        url: 'https://www.mnetplus.world/'
-      }
-    ];
+  {
+    "id": "vote-1796050891177",
+    "category": "group",
+    "app": "Kiwing、IDOLPICK",
+    "title": "D AWARDS 2027 最佳男新人獎 預賽",
+    "start": "2026-11-18T11:00",
+    "end": "2026-12-08T16:00",
+    "periodNote": "",
+    "method": "1.下載並登入APP",
+    "url": ""
+  }
+];
 
     const STORAGE_KEY = 'ald1_votes_data_v1';
     const PWD_STORAGE_KEY = 'ald1_admin_pwd_v1';
