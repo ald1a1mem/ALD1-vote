@@ -71,7 +71,7 @@
             ALPHA DRIVE ONE 投票網站
           </h1>
           <p class="mt-2 text-sm text-slate-500">
-            投票時間以韓國時間 (KST) 為準
+            投票時間預設以韓國時間 (KST) 為準，請留意各 APP 實際截止時刻
           </p>
         </div>
 
@@ -127,7 +127,7 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
     
     <!-- 分頁導覽與搜尋列 -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
       <!-- 分類分頁 -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="categoryTabs">
         <button data-tab="all" onclick="setTab('all')" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors bg-slate-900 text-white">
@@ -159,6 +159,13 @@
         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
+      </div>
+    </div>
+
+    <!-- 個人投票專屬：成員篩選標籤列（僅在「個人投票」分頁顯示） -->
+    <div id="memberFilterBar" class="hidden mb-6 pb-2 border-b border-slate-200/80">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="memberFilterButtons">
+        <!-- 由 JS 動態渲染 -->
       </div>
     </div>
 
@@ -227,7 +234,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">分類分頁 *</label>
-            <select id="voteCategoryInput" required class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-500">
+            <select id="voteCategoryInput" onchange="toggleMemberField()" required class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-500">
               <option value="group">團體投票 (頒獎典禮/人氣賞)</option>
               <option value="comeback">回歸打歌 (事前/生放投票)</option>
               <option value="individual">個人投票</option>
@@ -236,6 +243,19 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">投票 APP / 平台 *</label>
             <input type="text" id="voteAppInput" placeholder="例：Mnet Plus / IDOL CHAMP" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+
+        <!-- 個人投票時顯示：所屬成員標籤 -->
+        <div id="memberFieldWrapper" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">所屬成員標籤（個人投票篩選用）</label>
+          <div class="flex gap-2">
+            <select id="voteMemberSelect" onchange="syncCustomMemberInput()" class="flex-1 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-500">
+              <option value="">不指定 / 通用</option>
+              <!-- 成員選項由 JS 動態填入 -->
+              <option value="__custom__">自訂輸入成員名稱...</option>
+            </select>
+            <input type="text" id="voteMemberCustomInput" placeholder="輸入成員名稱" class="hidden flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-slate-500" />
           </div>
         </div>
 
@@ -331,53 +351,56 @@
   </div>
 
   <script>
+    // 個人投票成員篩選清單（可依需要自行增減或改名，新增投票時也能直接選「自訂輸入成員名稱」）
+    const MEMBER_OPTIONS = ['俊抒', 'ARNO', 'LEO', '虔佑', '相沅', '鑫隆', '安信', '相炫'];
+
     // 預設資料（你未來可以把匯出的備份貼在這裡覆蓋，就能讓所有粉絲在 GitHub Pages 同步看到最新投票）
     const DEFAULT_VOTES = [
-  {
-    "id": "vote-1796053487805",
-    "category": "group",
-    "app": "IDOLCHAMP",
-    "title": "ASEA 2027 最佳男子團體、粉絲選擇獎 第五代歌手",
-    "start": "2026-11-26T11:00",
-    "end": "2026-12-13T23:59",
-    "periodNote": "",
-    "method": "1.下載並登入APP\n2.每票需30顆紅心；每天最多可投200票",
-    "url": ""
-  },
-  {
-    "id": "vote-1796053220422",
-    "category": "group",
-    "app": "CHOEAEDOL（最愛豆）",
-    "title": "THE 41ST Golden Disc Awards 新人獎、專輯獎",
-    "start": "2026-12-08T00:00",
-    "end": "2027-01-03T23:30",
-    "periodNote": "當日投票於每日台灣時間22：30截止",
-    "method": "1.下載並登入APP\n2.請將APP更新至最新，並免過舊無法順利投票\n3.投票開始前收集愛心",
-    "url": ""
-  },
-  {
-    "id": "vote-1796053006848",
-    "category": "group",
-    "app": "THEFAN、my1pick",
-    "title": "2026 K-POP Music Video Awards 新人獎、人氣獎",
-    "start": "2026-11-30T00:00",
-    "end": "2026-12-07T23:59",
-    "periodNote": "無詳細截止時間",
-    "method": "1.下載並登入APP",
-    "url": ""
-  },
-  {
-    "id": "vote-1796050891177",
-    "category": "group",
-    "app": "Kiwing、IDOLPICK",
-    "title": "D AWARDS 2027 最佳男新人獎 預賽",
-    "start": "2026-11-18T11:00",
-    "end": "2026-12-08T16:00",
-    "periodNote": "",
-    "method": "1.下載並登入APP",
-    "url": ""
-  }
-];
+      {
+        "id": "vote-1796053487805",
+        "category": "group",
+        "app": "IDOLCHAMP",
+        "title": "ASEA 2027 最佳男子團體、粉絲選擇獎 第五代歌手",
+        "start": "2026-11-26T11:00",
+        "end": "2026-12-13T23:59",
+        "periodNote": "",
+        "method": "1.下載並登入APP\n2.每票需30顆紅心；每天最多可投200票",
+        "url": ""
+      },
+      {
+        "id": "vote-1796053220422",
+        "category": "group",
+        "app": "CHOEAEDOL（最愛豆）",
+        "title": "THE 41ST Golden Disc Awards 新人獎、專輯獎",
+        "start": "2026-12-08T00:00",
+        "end": "2027-01-03T23:30",
+        "periodNote": "當日投票於每日台灣時間22：30截止",
+        "method": "1.下載並登入APP\n2.請將APP更新至最新，並免過舊無法順利投票\n3.投票開始前收集愛心",
+        "url": ""
+      },
+      {
+        "id": "vote-1796053006848",
+        "category": "group",
+        "app": "THEFAN、my1pick",
+        "title": "2026 K-POP Music Video Awards 新人獎、人氣獎",
+        "start": "2026-11-30T00:00",
+        "end": "2026-12-07T23:59",
+        "periodNote": "無詳細截止時間",
+        "method": "1.下載並登入APP",
+        "url": ""
+      },
+      {
+        "id": "vote-1796050891177",
+        "category": "group",
+        "app": "Kiwing、IDOLPICK",
+        "title": "D AWARDS 2027 最佳男新人獎 預賽",
+        "start": "2026-11-18T11:00",
+        "end": "2026-12-08T16:00",
+        "periodNote": "",
+        "method": "1.下載並登入APP",
+        "url": ""
+      }
+    ];
 
     const STORAGE_KEY = 'ald1_votes_data_v1';
     const PWD_STORAGE_KEY = 'ald1_admin_pwd_v1';
@@ -385,10 +408,12 @@
 
     let votes = [];
     let currentTab = 'all';
+    let currentMember = 'all';
     let isAdmin = false;
 
     // 初始化
     function init() {
+      populateMemberSelect();
       const savedVotes = localStorage.getItem(STORAGE_KEY);
       if (savedVotes) {
         try {
@@ -408,6 +433,70 @@
       updateClocks();
       setInterval(updateClocks, 1000);
       renderVotes();
+    }
+
+    function populateMemberSelect() {
+      const select = document.getElementById('voteMemberSelect');
+      const customOpt = select.querySelector('option[value="__custom__"]');
+      MEMBER_OPTIONS.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        select.insertBefore(opt, customOpt);
+      });
+    }
+
+    function toggleMemberField() {
+      const cat = document.getElementById('voteCategoryInput').value;
+      const wrapper = document.getElementById('memberFieldWrapper');
+      if (cat === 'individual') {
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function syncCustomMemberInput() {
+      const selectVal = document.getElementById('voteMemberSelect').value;
+      const customInput = document.getElementById('voteMemberCustomInput');
+      if (selectVal === '__custom__') {
+        customInput.classList.remove('hidden');
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+      }
+    }
+
+    function getMemberTagFromForm() {
+      const cat = document.getElementById('voteCategoryInput').value;
+      if (cat !== 'individual') return '';
+      const selectVal = document.getElementById('voteMemberSelect').value;
+      if (selectVal === '__custom__') {
+        return document.getElementById('voteMemberCustomInput').value.trim();
+      }
+      return selectVal;
+    }
+
+    function setMemberFormValue(memberVal) {
+      const select = document.getElementById('voteMemberSelect');
+      const customInput = document.getElementById('voteMemberCustomInput');
+      const val = (memberVal || '').trim();
+      if (!val) {
+        select.value = '';
+        customInput.value = '';
+        customInput.classList.add('hidden');
+        return;
+      }
+      const hasOption = Array.from(select.options).some(o => o.value === val);
+      if (hasOption) {
+        select.value = val;
+        customInput.value = '';
+        customInput.classList.add('hidden');
+      } else {
+        select.value = '__custom__';
+        customInput.value = val;
+        customInput.classList.remove('hidden');
+      }
     }
 
     function saveToStorage() {
@@ -493,6 +582,9 @@
     // 分頁切換
     function setTab(tab) {
       currentTab = tab;
+      if (tab !== 'individual') {
+        currentMember = 'all';
+      }
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.dataset.tab === tab) {
           btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors bg-slate-900 text-white';
@@ -503,12 +595,60 @@
       renderVotes();
     }
 
+    // 成員篩選切換（個人投票分頁專用）
+    function setMemberFilter(member) {
+      currentMember = member;
+      renderVotes();
+    }
+
+    function renderMemberFilterBar(activeIndividualVotes) {
+      const bar = document.getElementById('memberFilterBar');
+      const container = document.getElementById('memberFilterButtons');
+
+      if (currentTab !== 'individual') {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+
+      // 彙整可用成員標籤：預設成員清單 + 資料中曾出現的自訂成員
+      const extraMembers = activeIndividualVotes
+        .map(v => (v.member || '').trim())
+        .filter(m => m && !MEMBER_OPTIONS.includes(m));
+      const allMembers = [...MEMBER_OPTIONS, ...Array.from(new Set(extraMembers))];
+
+      // 確保目前選中的成員若不在清單中則重設為全部
+      if (currentMember !== 'all' && !allMembers.includes(currentMember)) {
+        currentMember = 'all';
+      }
+
+      const buttonsHtml = [
+        `<button onclick="setMemberFilter('all')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${currentMember === 'all' ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+          全部成員 (${activeIndividualVotes.length})
+        </button>`,
+        ...allMembers.map(m => {
+          const count = activeIndividualVotes.filter(v => (v.member || '').trim() === m).length;
+          const activeClass = currentMember === m
+            ? 'bg-slate-800 text-white'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+          return `<button onclick="setMemberFilter('${escapeHtml(m)}')" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${activeClass}">
+            ${escapeHtml(m)} (${count})
+          </button>`;
+        })
+      ].join('');
+
+      container.innerHTML = buttonsHtml;
+    }
+
     // 渲染投票列表
     function renderVotes() {
       const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
       
       // 計算各分頁數量
       const counts = { all: 0, comeback: 0, group: 0, individual: 0, ended: 0 };
+      const activeIndividualVotes = [];
+
       votes.forEach(v => {
         const st = getVoteStatus(v);
         if (st.code === 'ended') {
@@ -516,6 +656,7 @@
         } else {
           counts.all++;
           if (counts[v.category] !== undefined) counts[v.category]++;
+          if (v.category === 'individual') activeIndividualVotes.push(v);
         }
       });
 
@@ -524,6 +665,9 @@
         const countSpan = btn.querySelector('.tab-count');
         if (countSpan) countSpan.textContent = counts[t] || 0;
       });
+
+      // 渲染個人投票專屬成員篩選列
+      renderMemberFilterBar(activeIndividualVotes);
 
       // 篩選
       let filtered = votes.filter(v => {
@@ -535,8 +679,12 @@
           if (currentTab !== 'all' && v.category !== currentTab) return false;
         }
 
+        if (currentTab === 'individual' && currentMember !== 'all') {
+          if ((v.member || '').trim() !== currentMember) return false;
+        }
+
         if (keyword) {
-          const haystack = `${v.title} ${v.app} ${v.method}`.toLowerCase();
+          const haystack = `${v.title} ${v.app} ${v.member || ''} ${v.method}`.toLowerCase();
           if (!haystack.includes(keyword)) return false;
         }
         return true;
@@ -557,9 +705,12 @@
       if (filtered.length === 0) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
-        if (currentTab === 'individual' && !keyword) {
-          document.getElementById('emptyTitle').textContent = '個人投票分頁籌備中';
-          document.getElementById('emptyDesc').textContent = '目前以 ALPHA DRIVE ONE 團體與回歸打歌投票為主，未來將視情況開放成員個人投票資訊。';
+        if (currentTab === 'individual' && currentMember !== 'all' && !keyword) {
+          document.getElementById('emptyTitle').textContent = `目前沒有 ${currentMember} 的進行中投票`;
+          document.getElementById('emptyDesc').textContent = '可以切換其他成員標籤查看，或回到「全部成員」。';
+        } else if (currentTab === 'individual' && !keyword) {
+          document.getElementById('emptyTitle').textContent = '目前沒有進行中的個人投票';
+          document.getElementById('emptyDesc').textContent = '若有新的成員個人投票資訊，將會更新在這裡。';
         } else {
           document.getElementById('emptyTitle').textContent = '目前沒有符合條件的投票項目';
           document.getElementById('emptyDesc').textContent = '可以切換其他分類分頁，或清除搜尋關鍵字查看全部內容。';
@@ -573,6 +724,9 @@
         const catLabel = getCategoryLabel(vote.category);
         const periodStr = formatDisplayPeriod(vote.start, vote.end);
         const safeMethod = escapeHtml(vote.method).replace(/\n/g, '<br>');
+        const memberBadge = vote.member
+          ? `<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(vote.member)}</span>`
+          : '';
 
         const linkSection = vote.url && vote.url.trim() !== ''
           ? `<a href="${escapeHtml(vote.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
@@ -595,8 +749,9 @@
             <div>
               <!-- 頂部標籤列 -->
               <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${catLabel}</span>
+                  ${memberBadge}
                   <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">${escapeHtml(vote.app)}</span>
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${status.badgeClass}">
@@ -648,6 +803,7 @@
       const periodStr = formatDisplayPeriod(vote.start, vote.end);
       let text = `【ALPHA DRIVE ONE 投票提醒】\n`;
       text += `📌 投票名稱：${vote.title}\n`;
+      if (vote.member) text += `👤 所屬成員：${vote.member}\n`;
       text += `📱 投票 APP：${vote.app}\n`;
       text += `⏰ 投票期間：${periodStr}\n`;
       if (vote.periodNote) text += `💡 備註：${vote.periodNote}\n`;
@@ -702,6 +858,8 @@
         formTitle.textContent = '編輯投票資訊';
         document.getElementById('voteIdInput').value = vote.id;
         document.getElementById('voteCategoryInput').value = vote.category;
+        toggleMemberField();
+        setMemberFormValue(vote.member || '');
         document.getElementById('voteAppInput').value = vote.app;
         document.getElementById('voteTitleInput').value = vote.title;
         document.getElementById('voteStartInput').value = vote.start;
@@ -712,7 +870,10 @@
       } else {
         formTitle.textContent = '新增投票資訊';
         document.getElementById('voteIdInput').value = '';
-        document.getElementById('voteCategoryInput').value = currentTab === 'comeback' || currentTab === 'individual' ? currentTab : 'group';
+        const defaultCat = currentTab === 'comeback' || currentTab === 'individual' ? currentTab : 'group';
+        document.getElementById('voteCategoryInput').value = defaultCat;
+        toggleMemberField();
+        setMemberFormValue(defaultCat === 'individual' && currentMember !== 'all' ? currentMember : '');
         document.getElementById('voteAppInput').value = '';
         document.getElementById('voteTitleInput').value = '';
         
@@ -735,9 +896,11 @@
     function saveVote(e) {
       e.preventDefault();
       const id = document.getElementById('voteIdInput').value;
+      const category = document.getElementById('voteCategoryInput').value;
       const newVote = {
         id: id || 'vote-' + Date.now(),
-        category: document.getElementById('voteCategoryInput').value,
+        category,
+        member: getMemberTagFromForm(),
         app: document.getElementById('voteAppInput').value.trim(),
         title: document.getElementById('voteTitleInput').value.trim(),
         start: document.getElementById('voteStartInput').value,
